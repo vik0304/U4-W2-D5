@@ -4,10 +4,13 @@ public class TabletopGame extends Game{
     int players;
     int duration;
 
-    public TabletopGame(String title, int year, double price, int players, int duration) {
-        super(title, year, price);
+    public TabletopGame(int id, String title, int year, double price, int players, int duration) {
+        super(id, title, year, price);
         this.players=players;
         this.duration=duration;
     }
 
+    public int getPlayers() {
+        return players;
+    }
 }
