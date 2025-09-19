@@ -8,17 +8,18 @@ import java.util.Scanner;
 
 public class Application {
     static Scanner s = new Scanner(System.in);
-    static GamesCollection gamesCollection= new GamesCollection();
+    static GamesCollection gamesCollection = new GamesCollection(fakeInstances());
 
     public static void main(String[] args) {
-        List<Game> defaultGames = fakeInstances();
+        mainMenu();
         s.close();
     }
 
     public static void mainMenu(){
         int option;
+        boolean isWorking= true;
 
-        while (true){
+        while (isWorking){
             System.out.println("Benvenuto scegli opzione desideri: (seleziona inserendo numero e premendo invio) ");
             System.out.println("1- Aggiungi un elemento alla collezione");
             System.out.println("2- Ricerca tramite id");
@@ -28,20 +29,89 @@ public class Application {
             System.out.println("6- Aggiornamento di un elemento esistente dato l'ID");
             System.out.println("7- Visualizza statistiche della collezione");
             System.out.println("0- exit ");
-            option= Integer.parseInt(s.nextLine());
-            switch (option){
-                case 0:
-                    break;
-                case 1:{
-                    System.out.println();
-                    gamesCollection.addGame();
+                try{
+                option = Integer.parseInt(s.nextLine());
+                switch (option) {
+                    case 0:
+                        isWorking = false;
+                        break;
+                    case 1:
+                        Game game = addNewGameScanner();
+                        if (game == null) {
+                            break;
+                        }
+                        gamesCollection.addGame(game);
+                        break;
+                    case 2:
+                        System.out.println("Inserire ID");
+                        try {
+                            int id = Integer.parseInt(s.nextLine());
+                            Game gameById = gamesCollection.findById(id);
+                            if (gameById == null) {
+                                break;
+                            }
+                            System.out.println(gameById);
+                        } catch (NumberFormatException e) {
+                            System.out.println("Errore: devi inserire un numero intero valido per l'ID.");
+                        }
+                        break;
+                    case 3:
+                        System.out.println("Inserire un prezzo");
+                        try {
+                            double price = Double.parseDouble(s.nextLine());
+                            List<Game> gamesByPrice = gamesCollection.gamesSearchByPrice(price);
+                            if (!gamesByPrice.isEmpty()) {
+                                System.out.println(gamesByPrice);
+                            }
+                        } catch (NumberFormatException e) {
+                            System.out.println("Errore: devi inserire un valore numerico valido per il prezzo.");
+                        }
+                        break;
+                    case 4:
+                        System.out.println("Inserire un numero di giocatori");
+                        try {
+                            int players = Integer.parseInt(s.nextLine());
+                            List<TabletopGame> gamesByPlayers = gamesCollection.gamesSearchByPlayers(players);
+                            if (!gamesByPlayers.isEmpty()) {
+                                System.out.println(gamesByPlayers);
+                            }
+                        } catch (NumberFormatException e) {
+                            System.out.println("Errore: devi inserire un numero intero valido per il numero di giocatori.");
+                        }
+                        break;
+                    case 5:
+                        System.out.println("Inserire l'id del gioco che si vuole rimuovere dalla collezione");
+                        try {
+                            int idToRemove = Integer.parseInt(s.nextLine());
+                            gamesCollection.removeById(idToRemove);
+                        } catch (NumberFormatException e) {
+                            System.out.println("Errore: devi inserire un numero intero valido per l'ID.");
+                        }
+                        break;
+                    case 6:
+                        System.out.println("Inserire l'id del gioco che si vuole aggiornare nella collezione");
+                        try {
+                            int idToUpdate = Integer.parseInt(s.nextLine());
+                            gamesCollection.updateGame(idToUpdate);
+                        } catch (NumberFormatException e) {
+                            System.out.println("Errore: devi inserire un numero intero valido per l'ID.");
+                        }
+                        break;
+                    case 7:
+                        gamesCollection.showStats(gamesCollection.getGames());
+                        break;
+                    default:
+                        isWorking = true;
+                        break;
                 }
+                }catch(NumberFormatException e){
+                    System.out.println("Errore: devi inserire un numero intero positivo.");
             }
         }
     }
 
     public static Game addNewGameScanner () {
-        System.out.println("Vorresti inserire un videogioco (1) o un gioco da tavolo (2): (0 per uscire)");
+        System.out.println("Vorresti inserire un videogioco (1) o un gioco da tavolo (2): (qualsiasi altro carattere/numero per uscire)");
         int selected = Integer.parseInt(s.nextLine());
         if (selected==1){
             System.out.println("Inserire ID");
@@ -56,16 +126,41 @@ public class Application {
             String console= s.nextLine();
             System.out.println("Inserire durata");
             int duration= Integer.parseInt(s.nextLine());
-            System.out.println("Inserire genere");
-            int n= Integer.parseInt(s.nextLine());
-            Genre selectedGenre= genreSelection(n);
+            Genre selectedGenre= genreSelection();
             return new Videogame(id, title, year, price, console, duration, selectedGenre);
         } else if (selected==2){
-            
+            System.out.println("Inserire ID");
+            int id= Integer.parseInt(s.nextLine());
+            System.out.println("Inserire titolo");
+            String title= s.nextLine();
+            System.out.println("Inserire anno di produzione");
+            int year = Integer.parseInt(s.nextLine());
+            System.out.println("Inserire prezzo");
+            double price= Double.parseDouble(s.nextLine());
+            System.out.println("Inserire numero di giocatori");
+            int players= Integer.parseInt(s.nextLine());
+            System.out.println("Inserire durata");
+            int duration= Integer.parseInt(s.nextLine());
+            return new TabletopGame(id, title, year, price, players, duration);
+        } else {
+            System.out.println("Hai selezionato 0 o inserito un valore non valido, verrai riportato al menu iniziale");
+            return null;
         }
     }
 
-    public static Genre genreSelection(int n){
+    public static Genre genreSelection(){
+        System.out.println("Selezionare il genere:");
+        System.out.println("1- Azione");
+        System.out.println("2- Avventura");
+        System.out.println("3- GDR");
+        System.out.println("4- Simulazione");
+        System.out.println("5- Strategia");
+        System.out.println("6- Puzzle");
+        System.out.println("7- Sport");
+        System.out.println("8- Corse");
+        System.out.println("9- Picchiaduro");
+        System.out.println("10- shooter");
+        int n= Integer.parseInt(s.nextLine());
         switch (n){
             case 1:
                 return Genre.AZIONE;
@@ -91,6 +186,7 @@ public class Application {
                 return Genre.UNDEFINED;
         }
     }
+
 
 //    generazione array lista di giochi per testare i metodi con filter ecc. (istanze create con chatgpt)
     public static List<Game> fakeInstances() {

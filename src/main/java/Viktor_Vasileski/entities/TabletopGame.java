@@ -13,4 +13,21 @@ public class TabletopGame extends Game{
     public int getPlayers() {
         return players;
     }
+
+    @Override
+    public String toString() {
+        return super.toString() +
+                "TabletopGame{" +
+                "players=" + players +
+                ", duration=" + duration +
+                '}';
+    }
+
+    public void setPlayers(int players) {
+        this.players = players;
+    }
+
+    public void setDuration(int duration) {
+        this.duration = duration;
+    }
 }
